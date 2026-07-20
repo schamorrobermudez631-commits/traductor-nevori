@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Traductor Névori</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+  body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px;
+  }
+ .container {
+    background: white; border-radius: 20px; padding: 30px; max-width: 700px; width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  h1 { text-align: center; color: #667eea; margin-bottom: 10px; font-size: 2em; }
+ .subtitle { text-align: center; color: #888; margin-bottom: 25px; }
+ .translator {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;
+  }
+  @media(max-width: 600px) {.translator { grid-template-columns: 1fr; } }
+ .box { display: flex; flex-direction: column; }
+  label { font-weight: bold; color: #667eea; margin-bottom: 8px; }
+  textarea {
+    width: 100%; height: 150px; padding: 15px; border: 2px solid #ddd; border-radius: 10px;
+    font-size: 16px; resize: none; transition: border 0.3s;
+  }
+  textarea:focus { outline: none; border-color: #667eea; }
+  button {
+    background: #667eea; color: white; border: none; padding: 15px; border-radius: 10px;
+    font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.3s; width: 100%;
+  }
+  button:hover { background: #764ba2; transform: translateY(-2px); }
+ .swap {
+    background: #f0f0f0; color: #667eea; border: none; padding: 10px; border-radius: 50%;
+    width: 50px; height: 50px; margin: auto; cursor: pointer; font-size: 20px;
+  }
+ .diccionario {
+    margin-top: 30px; padding: 20px; background: #f8f9ff; border-radius: 10px;
+  }
+ .diccionario h3 { color: #667eea; margin-bottom: 10px; }
+ .palabras { display: flex; flex-wrap: wrap; gap: 8px; }
+ .palabra {
+    background: white; padding: 5px 12px; border-radius: 20px; font-size: 14px;
+    border: 1px solid #ddd;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🌍 Traductor Névori</h1>
+  <p class="subtitle">El idioma que inventamos</p>
+
+  <div class="translator">
+    <div class="box">
+      <label id="label1">Español</label>
+      <textarea id="input" placeholder="Escribe aquí..."></textarea>
+    </div>
+    <div class="box">
+      <label id="label2">Névori</label>
+      <textarea id="output" placeholder="Traducción..." readonly></textarea>
+    </div>
+  </div>
+
+  <button class="swap" onclick="cambiar()">⇄</button>
+  <button onclick="traducir()">Traducir</button>
+
+  <div class="diccionario">
+    <h3>Palabras Névori básicas:</h3>
+    <div class="palabras">
+      <span class="palabra">Sora = Hola</span>
+      <span class="palabra">Luma = Adiós</span>
+      <span class="palabra">Tare = Gracias</span>
+      <span class="palabra">Naro = Amigo</span>
+      <span class="palabra">Mira = Amor</span>
+      <span class="palabra">Mi lo naen = Me gustas</span>
+      <span class="palabra">Fera = Feliz</span>
+      <span class="palabra">Kasa = Casa</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const diccionarioEStoNE = {
+  "hola": "sora", "adiós": "luma", "gracias": "tare", "por favor": "taren",
+  "amigo": "naro", "amiga": "nara", "amor": "mira", "familia": "paren",
+  "papá": "tara", "mamá": "tera", "feliz": "fera", "triste": "trisa",
+  "me gustas": "mi lo naen", "te amo": "mi lo miren", "como": "karo",
+  "que": "kara", "cuando": "kare", "donde": "kari", "si": "se", "no": "no",
+  "casa": "kasa", "dia": "dora", "noche": "noka", "agua": "aga", "comida": "komi",
+  "trabajo": "trab", "ciudad": "sidade", "parque": "park", "mar": "mar",
+  "blanco": "blan", "negro": "negro", "rojo": "royo", "azul": "asul",
+  "uno": "uno", "dos": "dos", "tres": "tres", "hablar": "soren", "ver": "miren",
+  "ir": "iren", "venir": "venen", "comer": "komen", "dormir": "dormen",
+  "ayudar": "ayuden", "querer": "keren", "dar": "daren", "mucho": "moro",
+  "poco": "pari", "todo": "dor", "paz": "pasa", "risa": "risa"
+};
+
+const diccionarioNEtoES = {};
+for(let key in diccionarioEStoNE) {
+  diccionarioNEtoES[diccionarioEStoNE[key]] = key;
+}
+
+let modo = "es-ne";
+
+function traducir() {
+  let texto = document.getElementById("input").value.toLowerCase();
+  let resultado = "";
+
+  if(modo === "es-ne") {
+    for(let palabra in diccionarioEStoNE) {
+      texto = texto.replace(new RegExp("\\b" + palabra + "\\b", "g"), diccionarioEStoNE[palabra]);
+    }
+    resultado = texto;
+  } else {
+    for(let palabra in diccionarioNEtoES) {
+      texto = texto.replace(new RegExp("\\b" + palabra + "\\b", "g"), diccionarioNEtoES[palabra]);
+    }
+    resultado = texto;
+  }
+
+  document.getElementById("output").value = resultado;
+}
+
+function cambiar() {
+  if(modo === "es-ne") {
+    modo = "ne-es";
+    document.getElementById("label1").innerText = "Névori";
+    document.getElementById("label2").innerText = "Español";
+  } else {
+    modo = "es-ne";
+    document.getElementById("label1").innerText = "Español";
+    document.getElementById("label2").innerText = "Névori";
+  }
+  document.getElementById("input").value = "";
+  document.getElementById("output").value = "";
+}
+</script>
+</body>
+</html>
